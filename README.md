@@ -34,6 +34,6 @@ npm install --no-save --package-lock=false miniflare@4
 node server/dev.cjs
 ```
 
-Open http://127.0.0.1:8870/ in two browser profiles. The local signaling service uses port 8871. For self-hosting, update the signaling endpoint in p2p.js, the origin allowlist in server/worker.mjs and the connection policy in _headers. Deploy the worker separately with its ROOMS Durable Object binding.
+Open the address printed in the terminal in two browser profiles. For self-hosting, update the signaling endpoint in p2p.js, the origin allowlist in server/worker.mjs and the connection policy in _headers. Deploy the worker separately with its ROOMS Durable Object binding.
 
 Third-party license notices are included in assets/.
