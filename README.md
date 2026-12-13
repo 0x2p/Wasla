@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.png" width="275" alt="وصلة | Wasla"></p>
+<p align="center"><img src="docs/wasla.svg" width="325" alt="وصلة | Wasla"></p>
 <p align="center"><a href="https://waslaa-app.pages.dev/">جرّب وصلة · Try Wasla</a></p>
 
 <div dir="rtl">
