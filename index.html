@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>وصلة | نقل الملفات بين الأجهزة</title>
+<meta name="description" content="انقل الملفات والمجلدات مباشرة بين أجهزتك عبر رابط مؤقت أو الشبكة المحلية أو غرفة خاصة، دون رفع ملفاتك إلى خادم وصلة.">
+<link rel="canonical" href="https://waslaa-app.pages.dev/">
+<meta property="og:title" content="وصلة | نقل الملفات بين الأجهزة">
+<meta property="og:description" content="شارك ملفاتك مباشرة عبر رابط مؤقت أو الشبكة المحلية أو غرفة خاصة.">
+<meta property="og:image" content="https://waslaa-app.pages.dev/assets/wasla-512.png">
+<meta property="og:image:alt" content="وصلة">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/wasla-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="assets/wasla.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/wasla-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf9f6">
+<script>function applyWaslaTheme(value){const dark=value==='dark'||(value!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',dark);document.documentElement.style.colorScheme=dark?'dark':'light';document.querySelector('meta[name="theme-color"]').content=dark?'#171615':'#faf9f6'}try{applyWaslaTheme(localStorage.getItem('wasla.theme'))}catch{applyWaslaTheme()}</script>
+<style>html{background:#faf9f6}html.dark{background:#171615}</style>
+<meta name="apple-mobile-web-app-title" content="وصلة">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="style.css"><script src="assets/qrcode.js" defer></script><script src="assets/sha256.js" defer></script><script src="storage.js" defer></script><script src="p2p.js" defer></script><script src="nearby.js" defer></script><script src="features.js" defer></script><script src="rooms.js" defer></script><script src="app.js" defer></script><script src="language.js" defer></script>
+</head>
+<body>
+<header>
+<a class="brand" href="./index.html" aria-label="وصلة، الرئيسية"><img src="assets/logo.png" alt="وصلة"></a>
+<div class="menu" role="navigation" aria-label="روابط وصلة">
+<button id="about" aria-haspopup="dialog"><i data-i="info"></i>عن وصلة</button>
+<button id="projects" aria-haspopup="dialog"><i data-i="grid"></i>مشاريعي</button>
+<button id="help" aria-haspopup="dialog"><i data-i="help"></i>كيف يعمل؟</button>
+</div>
+<div class="tools">
+<a class="github" href="https://github.com/0x2p" target="_blank" rel="noopener" aria-label="0x2p على GitHub" dir="ltr">
+<svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true"><path d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.22.7-3.9-1.37-3.9-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.04 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.73-1.55-2.57-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.8 0c2.21-1.5 3.19-1.19 3.19-1.19.63 1.6.23 2.78.11 3.07.75.81 1.2 1.84 1.2 3.11 0 4.46-2.71 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.19c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></svg>GitHub</a>
+<button id="settings" aria-label="الإعدادات" aria-haspopup="dialog"><i data-i="settings"></i></button>
+<button id="theme" aria-label="الوضع الداكن"><i data-i="moon"></i></button></div>
+</header>
+<main>
+<div class="sky" aria-hidden="true">
+<svg class="plane" viewBox="0 0 242 112" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round">
+<path class="trail" d="M-4 81C38 37 96 113 117 75C133 45 82 48 96 77S160 94 189 49" stroke-dasharray="5 7" stroke-width="1.7"/>
+<g stroke-width="2.5"><path d="M170 29 227 9 207 61 194 42Z" fill="var(--zone)"/><path d="M194 42 227 9 187 38 184 55 197 46" fill="var(--peach)"/></g>
+</svg>
+<svg class="chain" viewBox="0 0 212 120" fill="none" stroke="currentColor" stroke-linecap="round">
+<path class="trail" d="M218 90C166 31 151 146 78 67" stroke-dasharray="5 7" stroke-width="1.7"/>
+<g stroke-width="6" transform="translate(47 44) rotate(26)"><path d="M-6-13H-16a13 13 0 0 0 0 26H-6M6-13H16a13 13 0 0 1 0 26H6M-12 0H12"/></g>
+</svg>
+<span></span><span></span><span></span><span></span><span></span><span></span>
+</div>
+<h1>ملفاتك، <span>من جهاز لجهاز</span></h1>
+<p class="intro">شارك ملفاتك مباشرة عبر رابط أو مع الأجهزة على نفس الشبكة.</p>
+<div class="stage">
+<div class="art" aria-hidden="true">
+<svg class="routes" viewBox="0 0 1200 440" fill="none">
+<path id="picRoute" d="M130 70 C245 56 182 216 350 197"/>
+<path id="audioRoute" d="M90 324 C196 324 182 236 347 270"/>
+<path id="pdfRoute" d="M1090 62 C938 16 1037 210 840 184"/>
+<path id="filmRoute" d="M1150 364 C1010 407 1023 220 842 276"/>
+<circle r="5" style="offset-path:url(#picRoute);fill:#689be4"/>
+<circle r="5" style="offset-path:url(#audioRoute);fill:#9877d8;animation-delay:-1.6s"/>
+<circle r="5" style="offset-path:url(#pdfRoute);fill:#ee7466;animation-delay:-2.5s"/>
+<circle r="5" style="offset-path:url(#filmRoute);fill:#53ab94;animation-delay:-.7s"/>
+</svg>
+<div class="tile photo"><svg viewBox="0 0 100 85"><rect width="100" height="85" rx="9" fill="#badaff"/><circle cx="73" cy="23" r="11" fill="#fff8d9"/><path fill="#7199da" d="M0 65 32 28Q36 24 40 29L91 85H9Q0 85 0 76Z"/><path fill="#446bad" d="M32 85 69 46Q73 42 78 47L100 68V76Q100 85 91 85Z"/></svg></div>
+<div class="tile music"><svg viewBox="0 0 64 64"><path fill="currentColor" d="M21 15Q21 11 25 10L52 5Q57 4 57 9V44a10 8 -15 1 1-6-7V20L27 25V50a10 8 -15 1 1-6-7Z"/></svg></div>
+<div class="tile pdf"><b>PDF</b><em></em><em></em><em></em></div>
+<div class="tile film"><svg viewBox="0 0 64 54"><rect width="64" height="54" rx="11" fill="currentColor"/><path d="M26 17Q26 14 29 16L44 25Q47 27 44 29L29 38Q26 40 26 37Z" fill="white"/></svg></div>
+</div>
+<section class="panel" aria-label="نقل الملفات">
+<nav aria-label="طريقة النقل"><button id="link" aria-pressed="true"><i data-i="link"></i>عبر رابط</button><button id="local" aria-pressed="false"><i data-i="wifi"></i>الشبكة المحلية</button><button id="room" aria-pressed="false"><i data-i="room"></i>غرفة خاصة</button></nav>
+<div id="view" aria-live="polite"></div>
+</section>
+</div>
+<p class="note"><i data-i="shield"></i><span id="note">نقل مباشر مشفّر بين الجهازين</span></p>
+</main>
+<section id="install" hidden aria-labelledby="installTitle">
+  <div class="install-heading">
+    <img src="assets/wasla-192.png" alt="" width="56" height="56">
+    <div><h2 id="installTitle">أضف وصلة إلى الآيفون</h2>
+    <p>شارك ملفاتك مباشرة من الشاشة الرئيسية.</p></div>
+  </div>
+  <ol id="appleSteps">
+    <li><i data-i="browser"></i><span>افتح <a href="./">الصفحة الرئيسية لوصلة</a> في سفاري.</span></li>
+    <li><i data-i="share"></i><span>اضغط <strong>مشاركة</strong>، ثم <strong>إضافة إلى الشاشة الرئيسية</strong>.</span></li>
+    <li><i data-i="addApp"></i><span>فعّل <strong>فتح كتطبيق ويب</strong> إذا ظهر لك، ثم اضغط <strong>إضافة</strong>.</span></li>
+  </ol>
+  <ol id="androidSteps" hidden>
+    <li><i data-i="browser"></i><span>افتح <a href="./">الصفحة الرئيسية لوصلة</a> في Chrome.</span></li>
+    <li><i data-i="more"></i><span>اضغط <strong>المزيد</strong>، ثم <strong>إضافة إلى الشاشة الرئيسية</strong>.</span></li>
+    <li><i data-i="addApp"></i><span>اختر <strong>تثبيت التطبيق</strong> أو <strong>إنشاء اختصار</strong>، ثم أكّد الإضافة.</span></li>
+  </ol>
+  <button id="installNow" class="primary" hidden>تثبيت وصلة</button>
+</section>
+<footer><span>شكرًا لاستخدامك وصلة</span>
+<svg class="heart" role="img" aria-label="قلب برتقالي" width="21" height="21" viewBox="0 0 24 24"><path fill="#f56a18" d="M12 22C9 19 1 14 1 8a6 6 0 0 1 11-3 6 6 0 0 1 11 3c0 6-8 11-11 14Z"/></svg>
+</footer>
+<input type="file" multiple hidden id="files"><input type="file" multiple webkitdirectory hidden id="folderPick">
+<div id="toast" hidden role="status"></div>
+<section id="roomBar" hidden>
+<div class="actions"><button id="inviteRoom">دعوة</button><button id="chat">المحادثة</button><button id="exitRoom">مغادرة</button></div>
+</section>
+<template id="folder">
+<svg class="folder" viewBox="0 0 160 126" aria-hidden="true">
+<defs><linearGradient id="orange" x2=".3" y2="1"><stop stop-color="#ff9b52"/><stop offset="1" stop-color="#e6500a"/></linearGradient></defs>
+<path d="M16 99 10 26Q9 14 21 14H53Q59 14 65 21L72 28H136Q148 28 147 41L141 101Z" fill="#d34a07"/>
+<g class="papers"><rect x="36" y="12" width="92" height="82" rx="8" fill="#ffdebc" transform="rotate(9 82 53)"/><rect x="28" y="11" width="94" height="84" rx="8" fill="white" stroke="#eadfd5" transform="rotate(-7 75 53)"/><path d="M41 27 83 22 M42 35 104 28" stroke="#dbd8d5" stroke-width="4" stroke-linecap="round"/></g>
+<path d="M19 113Q11 113 10 103L4 54Q3 42 15 42H145Q157 42 156 54L150 103Q149 113 139 113Z" fill="url(#orange)" stroke="#ffad72" stroke-width="1.5"/>
+<path class="arrow" d="M80 94V62M65 77 80 62 95 77" stroke="white" fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+</template>
+<dialog id="guide" aria-labelledby="heading"><button id="close" aria-label="إغلاق"><i data-i="x"></i></button><h2 id="heading">كيف يعمل وصلة؟</h2>
+<div class="guide-list">
+<section><i data-i="link"></i><div><h3>عبر رابط</h3><p>اختر ملفاتك أو مجلدًا، وشارك الرابط مع المستلم.</p></div></section>
+<section><i data-i="wifi"></i><div><h3>الشبكة المحلية</h3><p>افتح وصلة على الجهازين بنفس الشبكة، ثم اختر الجهاز المستلم.</p></div></section>
+<section><i data-i="room"></i><div><h3>غرفة خاصة</h3><p>شارك رمز الغرفة للدردشة وتبادل الملفات لمدة ساعة.</p></div></section>
+</div>
+<div class="guide-tip"><i data-i="info"></i><span>أبقِ الصفحتين مفتوحتين حتى يكتمل النقل.</span></div>
+<details><summary><i data-i="shield"></i>الحفظ والخصوصية<i data-i="chevron"></i></summary>
+<p>احفظ الملفات قبل مغادرة الصفحة. تصل المجلدات بصيغة ZIP وتحتاج مساحة مؤقتة.</p>
+<p>إذا انقطع الاتصال، اترك الصفحتين مفتوحتين دون تحديث. يحاول وصلة استئناف النقل لمدة خمس دقائق.</p>
+<p>طابق رمز الاتصال قبل القبول. تظهر أسماء الملفات وأحجامها للمستلم قبل الموافقة، وقد يظهر عنوان الشبكة للطرف الآخر.</p>
+</details></dialog>
+<dialog id="story" aria-labelledby="storyTitle">
+<button class="dismiss" aria-label="إغلاق"><i data-i="x"></i></button>
+<h2 id="storyTitle">عن وصلة</h2>
+<div class="journey" aria-hidden="true"><i data-i="pc"></i><span><i data-i="file"></i></span><i data-i="phone"></i></div>
+<p>بدأت فكرة وصلة بسؤال بسيط. ليه أرسل ملف لنفسي في المحادثات عشان أنقله من الكمبيوتر للجوال؟</p>
+<p>عشان كذا بدأت أطوّر وصلة، أداة عربية لنقل الملفات مباشرة بين جهازين، بدون حساب أو تخزين على خوادم وسيطة. تقدر تشارك برابط، أو تختار جهازًا قريبًا على نفس الشبكة.</p>
+</dialog>
+<dialog id="portfolio" aria-labelledby="portfolioTitle">
+<button class="dismiss" aria-label="إغلاق"><i data-i="x"></i></button>
+<h2 id="portfolioTitle">مشاريعي</h2>
+<div class="project"><img src="assets/muhawwil.png" width="64" height="64" alt=""><h3>مُحوّل</h3></div>
+<p>حوّل صيغ ملفاتك واضغطها على جهازك من المتصفح، أو نزّل تطبيق مُحوّل لويندوز.</p>
+<div class="links"><a class="primary" href="https://muhawil.pages.dev/" target="_blank" rel="noopener">جرّب مُحوّل <i data-i="external"></i></a>
+<a href="https://github.com/0x2p/Muhawwil" target="_blank" rel="noopener">المشروع على GitHub</a></div>
+</dialog>
+<details id="security" hidden>
+  <summary>خيارات الحماية</summary>
+  <div class="policy">
+    <label>صلاحية الرابط<select id="lifetime">
+      <option value="5">٥ دقائق</option><option value="10" selected>١٠ دقائق</option>
+      <option value="30">٣٠ دقيقة</option><option value="60">ساعة</option>
+    </select></label>
+    <label>مرات الاستلام<select id="uses">
+      <option value="1">مرة واحدة</option><option value="2">مرتان</option>
+      <option value="3">٣ مرات</option><option value="5">٥ مرات</option>
+    </select></label>
+  </div>
+  <label class="guard"><input type="checkbox" id="protect"> حماية بكلمة مرور</label>
+  <div id="secretBox" hidden>
+    <input type="password" id="secret" placeholder="١٢ حرفًا على الأقل" aria-label="كلمة مرور المشاركة" dir="auto" autocomplete="new-password" maxlength="128">
+    <small>أرسل كلمة المرور للمستلم بطريقة منفصلة.</small>
+  </div>
+  <small id="repeatNote" hidden>الاستلام بالتتابع. بعد كل إرسال، تقدر تفتح الرابط مجددًا لباقي المرات قبل انتهاء مدته. يمكن لنفس الشخص الاستلام مرة أخرى.</small>
+</details>
+<dialog id="preferences" aria-labelledby="prefsTitle">
+<button class="dismiss" aria-label="إغلاق"><i data-i="x"></i></button><h2 id="prefsTitle">الإعدادات</h2>
+<div class="actions languages"><button id="ar">العربية</button><button id="en">English</button></div>
+<label for="alias">اسم الجهاز</label><input id="alias" maxlength="24" dir="auto" autocomplete="off">
+<div id="avatars" class="actions"></div><div id="colors" class="actions"></div>
+<button class="primary" id="savePrefs">حفظ الإعدادات</button></dialog>
+<dialog id="invitation" aria-labelledby="inviteTitle"><button class="dismiss" aria-label="إغلاق"><i data-i="x"></i></button>
+<h2 id="inviteTitle">دعوة إلى الغرفة</h2><div id="roomQR"></div>
+<input readonly dir="ltr" id="roomCode" aria-label="رمز الغرفة">
+<p>شارك الرمز مع من تثق به فقط. كل من يدخل الغرفة يستطيع قراءة الرسائل الجديدة.</p>
+<button id="copyRoom" class="primary">نسخ رابط الغرفة</button></dialog>
+<dialog id="conversation" aria-labelledby="chatTitle"><button class="dismiss" aria-label="إغلاق"><i data-i="x"></i></button>
+<h2 id="chatTitle">محادثة الغرفة</h2><div id="messages" aria-live="polite"></div>
+<form id="compose"><input id="message" dir="auto" required maxlength="2000" autocomplete="off" placeholder="رسالة لجميع المتصلين"><button class="primary">إرسال</button></form></dialog>
+</body></html>

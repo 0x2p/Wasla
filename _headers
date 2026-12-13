@@ -1,0 +1,7 @@
+/*
+  Referrer-Policy: no-referrer
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Permissions-Policy: microphone=(), camera=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; script-src 'sha256-Aj/4kFMtdjtb5xtdPenn9zTavfMw6TSCy7K68yjdUPk=' 'self' 'wasm-unsafe-eval'; connect-src 'self' wss://wasla-signal.muhawwil-web.workers.dev; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'
+  X-Robots-Tag: noindex
