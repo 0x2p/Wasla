@@ -18,7 +18,8 @@ function localSDP(sdp){
     count++
     return true
   })
-  if(!count)throw Error('No LAN candidates')
+  // Allow a phone hiding its addresses to initiate checks to the other LAN peer.
+  if(!count)return lines.filter(line=>line!=='a=end-of-candidates').join('\r\n')
   return lines.join('\r\n')
 }
 function deviceInfo(){
@@ -107,7 +108,9 @@ class LocalPeer{
     if(this.closed)return
     const pc=this.pc=new RTCPeerConnection({iceServers:this.group.room?[{urls:'stun:stun.cloudflare.com:3478'}]:[]})
     pc.onconnectionstatechange=()=>{
-      if(['failed','closed','disconnected'].includes(pc.connectionState))this.group.remove(this)
+      clearTimeout(this.grace)
+      if(pc.connectionState==='disconnected')this.grace=setTimeout(()=>this.group.remove(this),5000)
+      if(['failed','closed'].includes(pc.connectionState))this.group.remove(this)
     }
     if(this.offer){
       this.attach(pc.createDataChannel('wasla-stream-v2'))
@@ -118,7 +121,7 @@ class LocalPeer{
     const pc=this.pc
     await pc.setLocalDescription(desc)
     if(pc.iceGatheringState!=='complete')await new Promise(resolve=>{
-      const limit=setTimeout(resolve,3000)
+      const limit=setTimeout(resolve,6000)
       pc.onicegatheringstatechange=()=>{
         if(pc.iceGatheringState==='complete'){clearTimeout(limit);resolve()}
       }
@@ -187,6 +190,7 @@ class LocalPeer{
     this.closed=true
     clearTimeout(this.timer)
     this.channel?.close()
+    clearTimeout(this.grace)
     this.pc?.close()
   }
 }

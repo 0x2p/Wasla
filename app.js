@@ -13,6 +13,9 @@ function alignMusicRoute(){
 }
 new ResizeObserver(alignMusicRoute).observe(musicTile.parentElement)
 const paths = {
+  picture:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 16l5-5 5 5 3-3 5 5M17 8a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  sound:'M9 17V5l11-2v12M9 8l11-2M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M20 15a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+  movie:'M5 4H19Q22 4 22 7V17Q22 20 19 20H5Q2 20 2 17V7Q2 4 5 4ZM10 9L15 12L10 15Z',
   settings:'M3 6h4m5 0h9M3 18h10m5 0h3M7 6a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0M13 18a2.5 2.5 0 1 0 5 0 2.5 2.5 0 1 0-5 0',
   room:'M3 21v-9l9-9 9 9v9H3ZM10 21v-7h4v7',
   star:'M12 2l3 7h7l-5 5 2 8-7-4-7 4 2-8-5-5h7Z',
@@ -61,6 +64,9 @@ window.addEventListener('storage',event=>{
   }
 })
 $('help').onclick=()=>dialog.showModal()
+dialog.querySelector('details').addEventListener('toggle',e=>{
+  if(e.target.open)e.target.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+})
 $('about').onclick=()=>$('story').showModal()
 $('projects').onclick=()=>$('portfolio').showModal()
 document.querySelectorAll('dialog').forEach(modal=>{
@@ -166,7 +172,18 @@ $('protect').onchange=()=>{
   if($('protect').checked)$('secret').focus()
 }
 $('uses').onchange=()=>$('repeatNote').hidden=$('uses').value==='1'
+function paintBeam(files=[]){
+  const beam=document.querySelector('.beam')
+  beam.classList.remove('sending','receiving')
+  beam.classList.toggle('loaded',!!files.length)
+  beam.querySelectorAll('.packet').forEach((slot,i)=>{
+    const file=files[i%files.length]
+    const kind=file?({'image':'picture','audio':'sound','video':'movie'}[file.type?.split('/')[0]]||'file'):['picture','file','sound'][i]
+    slot.innerHTML=icon(kind)
+  })
+}
 function screen(content,drop=false){
+  paintBeam(selected)
   for(const menu of policyMenus){menu.close();menu.sync()}
   clearInterval(countdown)
   if(view.contains(protection)){
@@ -181,6 +198,7 @@ function screen(content,drop=false){
 }
 let nearby=null, target=null, pendingPeer=null, localName=''
 function leaveNearby(){
+  clearTimeout(searchTimer)
   nearby?.close()
   nearby=target=pendingPeer=null
 }
@@ -224,14 +242,32 @@ function switchMode(next){
 function selfBadge(){
   return '<div class="my-device">'+badge(profile())+'<span>جهازك · </span><bdi class="literal">'+(profile().alias||tr(ownDevice.type))+'</bdi><bdi>'+deviceCode+'</bdi></div>'
 }
+let searchTimer,searchRetries=0
+function refreshNearby(){
+  if(mode!=='local'||active||pendingPeer||packing||target||document.hidden||!navigator.onLine)return
+  if(nearby?.ws?.readyState===1 && [...nearby.peers.values()].some(p=>p.name))return
+  switchMode('local')
+}
+function resumeSearch(){
+  if(document.hidden)return
+  searchRetries=0
+  refreshNearby()
+}
+window.addEventListener('online',resumeSearch)
+document.addEventListener('visibilitychange',resumeSearch)
 function devices(){
   const peers=Array.from(nearby.peers.values()).filter(p=>p.name)
+  clearTimeout(searchTimer)
+  if(peers.length)searchRetries=0
+  else if(nearby.id&&searchRetries<3)searchTimer=setTimeout(()=>{searchRetries++;refreshNearby()},22000+Math.random()*5000)
   const prompt=selected.length?'اختر جهازًا لإرسال الملفات المحددة':'اختر جهازًا ثم حدّد ملفاتك'
   screen(selfBadge()+
     (peers.length?'<h2>الأجهزة القريبة</h2><p>'+prompt+'</p><div class="list devices"></div>':
       '<div class="radar">'+big('wifi')+'</div><h2>البحث عن أجهزة قريبة…</h2><p>'+nearby.status+'</p>')+
-    '<div class="actions">'+button('retry','تحديث البحث')+button('useLink','المشاركة برابط')+'</div>')
-  $('retry').onclick=()=>switchMode('local')
+    '<div class="actions">'+button('retry','تحديث البحث')+button('useLink','المشاركة برابط')+'</div>'+
+    (!peers.length?'<p>تأكد من اتصال الجهازين بنفس شبكة Wi-Fi. إذا لم يظهر الجهاز، جرّب غرفة خاصة.</p>'+button('pairQR','إنشاء غرفة برمز QR'):''))
+  if($('pairQR'))$('pairQR').onclick=()=>{switchMode('room');$('createRoom')?.click()}
+  $('retry').onclick=()=>{searchRetries=0;switchMode('local')}
   $('useLink').onclick=()=>switchMode('link')
   renderDevices(peers)
 }
@@ -315,7 +351,7 @@ function size(n){
   const unit=Math.min(units.length-1,Math.floor(Math.log2(Math.max(1,n))/10))
   return (n/1024**unit).toFixed(unit?2:0)+' '+units[unit]
 }
-function showFiles(files,action){
+function showFiles(files,action,container=view,urls=downloads){
   files.forEach((file,i)=>{
     const row=document.createElement(action==='save'?'a':'div')
     row.className='row'
@@ -325,14 +361,14 @@ function showFiles(files,action){
     row.querySelector('small').textContent=size(file.size??file.blob.size)
     if(action==='save'){
       row.href=URL.createObjectURL(file.blob)
-      downloads.push(row.href)
+      urls.push(row.href)
       row.download=name
       row.append('حفظ')
     }else if(action==='edit'){
       row.insertAdjacentHTML('beforeend','<button aria-label="إزالة الملف">'+icon('x')+'</button>')
       row.querySelector('button').onclick=()=>{selected.splice(i,1);releaseArchives();choose()}
     }
-    view.querySelector('.list').append(row)
+    container.querySelector('.list').append(row)
   })
 }
 function choose(){
@@ -341,7 +377,7 @@ function choose(){
     view.firstChild.onclick=e=>{if(!e.target.closest('button'))input.click()}
     return
   }
-  screen('<h2>'+(target?'إرسال إلى '+target.name:'الملفات المختارة')+'</h2><div class="list"></div><div class="actions">'+button('go',target?'طلب الإرسال':'إنشاء رابط',true)+button('pick','إضافة ملفات')+button('pickDir','مجلد')+button('reset','إلغاء')+'</div>')
+  screen('<h2>'+(target?'إرسال إلى '+target.name:'الملفات المختارة')+'</h2><div class="list"></div><div class="actions">'+button('go',target?'طلب الإرسال':'إنشاء رابط',true)+button('pick','إضافة ملفات')+button('pickDir',icon('folder')+'مجلد')+button('reset','إلغاء')+'</div>')
   showFiles(selected,'edit')
   if(!target){
     protection.hidden=false
@@ -448,9 +484,14 @@ const ui={
   start(host,resumed=false){
     keepAwake(true)
     screen(big('wifi',true)+'<h2>جارٍ '+(host?'الإرسال':'الاستلام')+'…</h2>'+(resumed?'<p id="restored">عاد الاتصال واستُؤنف النقل</p>':'')+'<progress aria-label="تقدم النقل" max="100" value="0"></progress><p id="percent"></p><p id="speed"></p>'+cancel)
+    const beam=document.querySelector('.beam')
+    paintBeam(active?.files||selected)
+    beam.classList.add(host?'sending':'receiving')
+    beam.style.setProperty('--sent','0%')
   },
   progress(bytes,total,rate){
     const percent=total?Math.floor(100*bytes/total):100
+    document.querySelector('.beam').style.setProperty('--sent',percent+'%')
     view.querySelector('progress').value=percent
     $('percent').textContent=percent+'% · '+size(bytes)+' / '+size(total)
     $('percent').dir='ltr'
@@ -459,6 +500,33 @@ const ui={
   },
   done(files,sink){
     finished()
+    if(mode==='local'){
+      if(files.length){
+        const tray=document.createElement('section')
+        tray.className='local-receipt'
+        tray.innerHTML='<h3>تم استلام الملفات</h3><div class="list"></div><details><summary>إزالة من القائمة</summary><p>احفظ الملفات أولًا. ستُحذف النسخة المؤقتة.</p><button>تأكيد الإزالة</button></details>'
+        view.after(tray)
+        const urls=[]
+        showFiles(files,'save',tray,urls)
+        const clear=()=>{
+          window.removeEventListener('pagehide',clear)
+          urls.forEach(url=>URL.revokeObjectURL(url))
+          sink.dispose()
+          tray.remove()
+        }
+        tray.querySelector('button').onclick=clear
+        window.addEventListener('pagehide',clear)
+      }else sink?.dispose()
+      toast(files.length?'تم استلام الملفات':sink?'تم حفظ الملف والتحقق منه':'تم الإرسال والتحقق من الملفات')
+      // Let the completed session deliver its final acknowledgement and close itself.
+      active=null
+      selected=[]
+      releaseArchives()
+      lock(false)
+      searchRetries=0
+      switchMode('local')
+      return
+    }
     savedSink=sink
     const save=files.length>0
     screen(big('done')+'<h2>'+(save?'تم استلام الملفات':sink?'تم حفظ الملف والتحقق منه':'تم الإرسال والتحقق من الملفات')+'</h2>'+
@@ -584,3 +652,106 @@ function setupInstall(){
   window.addEventListener('appinstalled',()=>{card.hidden=true})
 }
 setupInstall()
+
+// Long exposure trails. Bake the filaments on resize, animate pulses independently.
+;(()=>{
+ const canvas=$('ribbons'),ctx=canvas.getContext('2d'),base=document.createElement('canvas'),b=base.getContext('2d')
+ const still=matchMedia('(prefers-reduced-motion: reduce)')
+ let w,h,dark,mouse=0,shift=0,frame,last=0
+ function y(x,s){
+   return h*(.785+.065*Math.sin(6*x-1.3)+s*(.21*Math.cos(5*x+.5)+.075)+.08*s*s-.415*Math.pow(x,22))
+ }
+ function build(){
+  dark=document.documentElement.classList.contains('dark')
+  const d=Math.min(1.5,devicePixelRatio)
+  w=canvas.width=base.width=innerWidth*d
+  h=canvas.height=base.height=innerHeight*d
+  let seed=10
+  const rnd=()=>{seed=seed*16807%2147483647;return seed/2147483647}
+  function halo(x,v,r,color){
+   const g=b.createRadialGradient(x,v,0,x,v,r)
+   g.addColorStop(0,color);g.addColorStop(1,'transparent')
+   b.fillStyle=g;b.fillRect(0,0,w,h)
+  }
+  halo(w*.85,h*.73,w*.54,dark?'#9f391e67':'#ffc58480')
+  halo(w*.14,h*.38,w*.51,dark?'#52324963':'#ffbea956')
+  for(let i=0;i<750;i++){
+    b.fillStyle=dark?'rgba(255,213,181,'+rnd()*.34+')':'#95402040'
+    b.beginPath();b.arc(rnd()*w,rnd()*h,rnd()*1.25,0,7);b.fill()
+  }
+  b.globalCompositeOperation=dark?'lighter':'source-over'
+  for(let i=-15;i<159;i++){
+   const s=(rnd()-.48)*rnd()*1.85,phase=rnd()*7
+   b.beginPath()
+   for(let j=-2;j<=202;j++){
+    const x=j/200
+    b.lineTo(w*x,y(x,s)+h*.027*Math.sin(10*x+phase)*s)
+   }
+   b.lineWidth=i<0?(i+16)*8:rnd()*1.6+.28
+   b.globalAlpha=i<0?.019:(.045+rnd()**5*.61)*(1-.7*Math.abs(s))
+   b.strokeStyle=i<0?'#f63504':['#ff5814','#ff8a36','#ff3412','#ffb580','#d64115'][i%5]
+   b.stroke()
+  }
+  b.globalAlpha=1
+  cancelAnimationFrame(frame);draw(performance.now(),true)
+ }
+ function draw(t,force){
+  if(!still.matches)frame=requestAnimationFrame(t=>draw(t,false))
+  if(!force&&t-last<32)return
+  last=t;shift+=(mouse-shift)*.08
+  ctx.clearRect(0,0,w,h)
+  ctx.drawImage(base,0,0)
+  if(still.matches)return
+  ctx.globalCompositeOperation=dark?'lighter':'source-over'
+  for(let i=0;i<34;i++){
+   const x=1.12-((t*(.000055+i%6*.000012)+i*.619)%1.24),s=Math.sin(i*57)*.56
+   const g=ctx.createLinearGradient(x*w,0,(x+.105)*w,0)
+   g.addColorStop(0,dark?'#ffe4b9':'#ff6500');g.addColorStop(.1,'#ff761cd0');g.addColorStop(1,'#ff460000')
+   ctx.strokeStyle=g;ctx.lineWidth=1+i%3*.65
+   ctx.beginPath()
+   for(let j=0;j<24;j++){const u=x+j*.0047;ctx.lineTo(u*w,y(u,s)+shift*24)}
+   ctx.stroke()
+  }
+  ctx.globalCompositeOperation='source-over'
+ }
+ let timer
+ addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(build,100)})
+ addEventListener('pointermove',e=>mouse=e.clientY/innerHeight-.5)
+ still.addEventListener('change',build)
+ new MutationObserver(build).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+ build()
+})()
+
+;(()=>{
+ const panel=document.querySelector('.panel')
+ const slips=$('folder').content.querySelectorAll('.slip')
+ slips.forEach((el,i)=>el.innerHTML=icon(['picture','sound','file'][i]))
+ view.querySelectorAll('.slip').forEach((el,i)=>el.innerHTML=slips[i].innerHTML)
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+ panel.addEventListener('pointermove',e=>{
+   if(e.pointerType!=='mouse'||reduced.matches)return
+   const r=panel.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height
+   panel.style.setProperty('--gx',x*100+'%')
+   panel.style.setProperty('--gy',y*100+'%')
+   panel.style.setProperty('--lean',(x-.5)*28+'deg')
+ })
+ panel.addEventListener('pointerleave',()=>{
+   for(const prop of ['--gx','--gy','--lean'])panel.style.removeProperty(prop)
+ })
+})()
+
+;(()=>{
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+ for(const surface of document.querySelectorAll('dialog,.choice-list')){
+   surface.addEventListener('pointermove',e=>{
+     if(e.pointerType!=='mouse'||reduced.matches)return
+     const box=surface.getBoundingClientRect()
+     surface.style.setProperty('--gx',100*(e.clientX-box.left)/box.width+'%')
+     surface.style.setProperty('--gy',100*(e.clientY-box.top)/box.height+'%')
+   })
+   surface.addEventListener('pointerleave',()=>{
+     surface.style.removeProperty('--gx')
+     surface.style.removeProperty('--gy')
+   })
+ }
+})()

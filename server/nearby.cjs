@@ -10,7 +10,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex')
   for(let i=0;i<2;i++){
    const b=await chromium.launch({channel:'chrome'})
    browsers.push(b)
-   const p=await b.newPage({locale:'ar-SA',viewport:i?{width:390,height:830}:{width:1360,height:920},deviceScaleFactor:.75})
+   const p=await b.newPage({...(i?require('playwright').devices['Pixel 5']:{}),locale:'ar-SA',viewport:i?{width:390,height:830}:{width:1360,height:920},deviceScaleFactor:.75})
    p.setDefaultTimeout(24000)
    p.on('pageerror',e=>console.log(i,e.message))
    p.on('console',m=>{if(m.type()==='error')console.log(i,m.text().split('://')[0])})
@@ -24,6 +24,13 @@ const sha=b=>createHash('sha256').update(b).digest('hex')
          try{return await original.apply(this,args)}catch(e){console.log('test:',method,e.name,e.message);throw e}
        }
      }
+   })
+   if(i&&process.argv.includes('--hidden-host'))await p.evaluate(()=>{
+     const read=Object.getOwnPropertyDescriptor(RTCPeerConnection.prototype,'localDescription').get
+     Object.defineProperty(RTCPeerConnection.prototype,'localDescription',{get(){
+       const d=read.call(this)
+       return d&&new RTCSessionDescription({type:d.type,sdp:d.sdp.replace(/^a=candidate:.*\r\n/gm,'')})
+     }})
    })
    await p.click('#local')
   }
@@ -83,8 +90,15 @@ const sha=b=>createHash('sha256').update(b).digest('hex')
     assert(offset>=524288)
     console.log('LAN resumed',offset)
   }
-  await s.click('#reset')
-  await r.click('#reset')
+  await pair()
+  await receiverRow.click()
+  await r.setInputFiles('#files',file)
+  await r.click('#go')
+  await s.click('#accept')
+  const [reverse]=await Promise.all([s.waitForEvent('download'),s.click('a.row')])
+  assert.equal(sha(await fs.readFile(await reverse.path())),sha(file.buffer))
+  assert.equal(await r.locator('.local-receipt a.row').count(),1)
+  console.log('second transfer verified without reset')
   await pair()
   await receiverRow.click()
   await r.setInputFiles('#files',file)
